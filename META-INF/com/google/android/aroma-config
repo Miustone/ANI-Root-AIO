@@ -1,0 +1,226 @@
+###
+# Universal Root AIO (AROMA-Next Edition) — aroma-config
+# Powered by AROMA-Next-Installer (ANI) + AnyKernel3 (osm0sis)
+#
+# Dual-Mode Single Source of Truth:
+#   - Custom Recovery (BOOTMODE=0): Full 60-120Hz Material 3 Touch GUI + ANF Touch Keyboard
+#   - Kernel Flasher Apps (BOOTMODE=1): Automatic Native Volume Key Selector + Auto SuperKey
+###
+
+ini_set("rom_name",    "ANI-Root-AIO");
+ini_set("rom_version", "Universal Root AIO");
+ini_set("rom_author",  "Miustone");
+ini_set("rom_device",  "Universal Android (GKI 2.0 & Legacy)");
+ini_set("rom_date",    "2026");
+
+#-- Typography & AMOLED Modern Theme
+fontresload("0", "ttf/GoogleSans-Regular.ttf;ttf/Roboto-Regular.ttf;ttf/DroidSansFallback.ttf;", "12");
+fontresload("1", "ttf/GoogleSans-Regular.ttf;ttf/Roboto-Regular.ttf;ttf/DroidSansFallback.ttf;", "14");
+theme("amoled");
+accent("blue");
+
+#-- Startup Live Environment & Payload Probe
+pleasewait("Probing device partitions, slot & bundled root payloads...");
+ziptotmp("payload/manifest.prop", "manifest.prop");
+ziptotmp("META-INF/com/google/android/aroma/probe-env.sh", "probe-env.sh");
+ziptotmp("META-INF/com/google/android/aroma/apatch-key.sh", "apatch-key.sh");
+exec("/sbin/sh", "/tmp/aroma/probe-env.sh");
+
+#-- Step 1: Welcome Hero Card
+viewbox(
+    "Universal Root AIO Installer",
+    "Welcome to <b>Universal Root AIO</b> powered by <b>AROMA-Next + AnyKernel3</b>.\n\n" +
+    "<b>Detected Device Environment:</b>\n" +
+    "• <b>Architecture:</b> " + prop("env.prop", "arch_label") + "\n" +
+    "• <b>Active Slot:</b> " + prop("env.prop", "slot_label") + "\n" +
+    "• <b>KernelSU Target:</b> " + prop("env.prop", "ksu_target") + "\n" +
+    "• <b>APatch Target:</b> " + prop("env.prop", "boot_target") + " (strict)\n" +
+    "• <b>KMI Preview:</b> " + prop("env.prop", "kmi_label") + "\n" +
+    "• <b>UI Mode:</b> " + iif(is_volkey() == "1", "Volume Key Mode (BOOTMODE=1)", "Touch GUI (BOOTMODE=0)") + "\n\n" +
+    "<b>Bundle Info:</b> " + prop("env.prop", "build_date") + "  •  " +
+    prop("env.prop", "bundled_count") + " Root Methods (" + prop("env.prop", "total_size") + ")\n\n" +
+    "<i>Tap Next to select your preferred root solution.</i>",
+    "@welcome"
+);
+
+#-- Step 2: Select Root Method (Single Active Radio Selection via form)
+gotolabel("choose_method");
+form(
+    "Select Root Method",
+    "Choose ONE root method to install. Target partition is dispatched automatically per method:",
+    "@install",
+    "method.prop",
+    "root_method", "Magisk, KernelSU (LKM) & APatch", "", "group",
+      "magisk",       "Magisk (Official) — " + prop("env.prop", "ver_magisk"),
+                      "Native APK update-binary installer (auto boot/init_boot)",
+                      "select.selected",
+      "kitsune",      "Kitsune Mask (Delta) — " + prop("env.prop", "ver_kitsune"),
+                      "Magisk Delta fork with MagiskHide & SuList (APK native)",
+                      prop("env.prop", "show_kitsune"),
+      "magisk_alpha", "Magisk Canary / Alpha — " + prop("env.prop", "ver_magisk_alpha"),
+                      "Bleeding-edge Magisk APK (native update-binary)",
+                      prop("env.prop", "show_magisk_alpha"),
+      "ksu",          "KernelSU (Official LKM) — " + prop("env.prop", "ver_ksu"),
+                      "GKI 2.0 LKM (" + prop("env.prop", "kmi_cnt_ksu") + " KMIs) -> " + prop("env.prop", "ksu_target"),
+                      "select",
+      "ksu_next",     "KernelSU-Next (LKM) — " + prop("env.prop", "ver_ksu_next"),
+                      "KernelSU-Next LKM (" + prop("env.prop", "kmi_cnt_ksu_next") + " KMIs) -> " + prop("env.prop", "ksu_target"),
+                      prop("env.prop", "show_ksu_next"),
+      "sukisu",       "SukiSU-Ultra (LKM) — " + prop("env.prop", "ver_sukisu"),
+                      "SukiSU-Ultra LKM (" + prop("env.prop", "kmi_cnt_sukisu") + " KMIs) -> " + prop("env.prop", "ksu_target"),
+                      prop("env.prop", "show_sukisu"),
+      "apatch",       "APatch (KernelPatch) — " + prop("env.prop", "ver_apatch"),
+                      "Direct kernel patch via kptools -> " + prop("env.prop", "boot_target") + " ONLY",
+                      "select"
+);
+
+#-- Step 3: Conditional APatch SuperKey Configuration
+if prop("method.prop", "root_method") == "apatch" then
+    if is_volkey() == "1" then
+        # VolKey Mode (BOOTMODE=1): Never force manual typing!
+        # Checks AROMA_PRESET or generates a secure random 12-char alphanumeric SuperKey.
+        exec("/sbin/sh", "/tmp/aroma/apatch-key.sh", "volkey-prepare");
+        form(
+            "APatch SuperKey (VolKey Mode)",
+            "SuperKey resolved automatically (" + prop("apatch_key.prop", "key_source") + "). " +
+            "The key will be printed prominently in the flash log.",
+            "@personalize",
+            "apatch_opts.prop",
+            "apatch_storage", "SuperKey Backup Option", "", "group",
+              "save_sdcard", "Save SuperKey to /sdcard/apatch_superkey.txt",
+                             "Recommended so you can copy it into APatch Manager after reboot",
+                             "check.checked"
+        );
+    else
+        # Touch Mode (BOOTMODE=0): Native ANI inputbox() Touch Keyboard OR Auto-Generate
+        gotolabel("apatch_key_setup");
+        menubox(
+            "APatch SuperKey Setup",
+            "APatch requires a strong alphanumeric SuperKey (8-63 chars, A-Z/a-z/0-9 only, must contain BOTH letters and digits):",
+            "@personalize",
+            "apatch_mode.prop",
+            "Enter Custom SuperKey (Touch Keyboard)",
+                "Type your SuperKey directly via ANI's native Touch Keyboard", "@customize",
+            "Generate Random 12-Char SuperKey",
+                "Cryptographically random alphanumeric key (fast & secure)", "@install",
+            "Back to Root Method Selection",
+                "Choose a different root solution instead of APatch", "@back"
+        );
+
+        if prop("apatch_mode.prop", "selected") == "3" then
+            goto("choose_method");
+        endif;
+
+        if prop("apatch_mode.prop", "selected") == "1" then
+            inputbox(
+                "Enter APatch SuperKey",
+                "8-63 chars, alphanumeric only (A-Z, a-z, 0-9), must include letters AND digits:",
+                "@personalize",
+                "apatch_key.prop",
+                "superkey",
+                "",
+                "63"
+            );
+            exec("/sbin/sh", "/tmp/aroma/apatch-key.sh", "validate-prop");
+
+            if prop("apatch_key.prop", "valid") != "1" then
+                alert(
+                    "Invalid APatch SuperKey",
+                    "Your SuperKey failed validation:\n\n" +
+                    "<b>" + prop("apatch_key.prop", "err") + "</b>\n\n" +
+                    "Requirements:\n" +
+                    "• 8 to 63 characters\n" +
+                    "• Alphanumeric only (A-Z, a-z, 0-9 — no symbols or spaces)\n" +
+                    "• Must include BOTH letters and numbers",
+                    "@alert",
+                    "Try Again"
+                );
+                goto("apatch_key_setup");
+            endif;
+
+            form(
+                "APatch SuperKey Verified",
+                "Custom SuperKey accepted (" + prop("apatch_key.prop", "key_len") + " chars: " +
+                prop("apatch_key.prop", "key_masked") + "). Temp file will be wiped right after flashing.",
+                "@confirm",
+                "apatch_opts.prop",
+                "apatch_storage", "Optional Backup", "", "group",
+                  "save_sdcard", "Also save SuperKey to /sdcard/apatch_superkey.txt",
+                                 "Off by default for custom keys; enable if you want a plaintext copy",
+                                 "check"
+            );
+        endif;
+
+        if prop("apatch_mode.prop", "selected") == "2" then
+            exec("/sbin/sh", "/tmp/aroma/apatch-key.sh", "generate");
+            form(
+                "Generated APatch SuperKey",
+                "Generated 12-char key: <b>" + prop("apatch_key.prop", "superkey") + "</b>\n" +
+                "Write this down or keep the /sdcard backup checked below!",
+                "@confirm",
+                "apatch_opts.prop",
+                "apatch_storage", "SuperKey Backup Option", "", "group",
+                  "save_sdcard", "Save SuperKey to /sdcard/apatch_superkey.txt",
+                                 "Recommended for auto-generated keys",
+                                 "check.checked"
+            );
+        endif;
+    endif;
+endif;
+
+#-- Step 4: Pre-Flash Confirmation Summary
+ini_set("text_next", "Flash Root");
+viewbox(
+    "Ready to Flash",
+    "Review your Universal Root AIO selection before modifying any partition:\n\n" +
+    "• <b>Selected Method:</b> " +
+        iif(prop("method.prop", "root_method") == "magisk",       "Magisk (Official) " + prop("env.prop", "ver_magisk"),
+        iif(prop("method.prop", "root_method") == "kitsune",      "Kitsune Mask " + prop("env.prop", "ver_kitsune"),
+        iif(prop("method.prop", "root_method") == "magisk_alpha", "Magisk Canary/Alpha " + prop("env.prop", "ver_magisk_alpha"),
+        iif(prop("method.prop", "root_method") == "ksu",          "KernelSU Official LKM " + prop("env.prop", "ver_ksu"),
+        iif(prop("method.prop", "root_method") == "ksu_next",     "KernelSU-Next LKM " + prop("env.prop", "ver_ksu_next"),
+        iif(prop("method.prop", "root_method") == "sukisu",       "SukiSU-Ultra LKM " + prop("env.prop", "ver_sukisu"),
+                                                                  "APatch (KernelPatch) " + prop("env.prop", "ver_apatch"))))))) + "\n" +
+    "• <b>Target Partition:</b> " +
+        iif(prop("method.prop", "root_method") == "apatch", prop("env.prop", "boot_target") + " (STRICT — never init_boot)",
+        iif(prop("method.prop", "root_method") == "ksu" || prop("method.prop", "root_method") == "ksu_next" || prop("method.prop", "root_method") == "sukisu",
+            prop("env.prop", "ksu_target") + " (GKI LKM)",
+            "Native APK auto-detection (boot / init_boot)")) + "\n" +
+    "• <b>Active Slot:</b> " + prop("env.prop", "slot_label") + "\n" +
+    iif(prop("method.prop", "root_method") == "apatch",
+        "• <b>APatch SuperKey:</b> " + prop("apatch_key.prop", "key_masked") + " (" + prop("apatch_key.prop", "key_source") + ")\n" +
+        "• <b>Save to /sdcard:</b> " + iif(prop("apatch_opts.prop", "save_sdcard") == "1", "Yes (/sdcard/apatch_superkey.txt)", "No") + "\n",
+        "") +
+    "\n<b>Safety Guarantees:</b>\n" +
+    "• KernelSU aborts cleanly before flashing on Non-GKI or missing KMI.\n" +
+    "• APatch validates CONFIG_KALLSYMS & kptools exit code before flashing.\n" +
+    "• Plaintext APatch temp files in /tmp are wiped immediately on exit.\n\n" +
+    "Press <b>Flash Root</b> to begin installation.",
+    "@confirm"
+);
+
+#-- Step 5: Invoke AnyKernel3 Root Dispatcher Backend
+ini_set("text_next", "Next >");
+install(
+    "Installing Root Solution",
+    "Executing Universal Root AIO dispatcher (AnyKernel3 backend)...",
+    "@install",
+    "Root installation finished! Review or save the flash log below."
+);
+
+#-- Defensive SuperKey cleanup even if backend exited early
+exec("/sbin/sh", "/tmp/aroma/apatch-key.sh", "cleanup");
+
+#-- Step 6: Finish + Optional Reboot
+ini_set("text_next", "Finish");
+if checkviewbox(
+    "Installation Complete",
+    "<b>Universal Root AIO</b> has finished.\n\n" +
+    "• For <b>KernelSU</b> or <b>APatch</b>, install the matching Manager app after booting into Android.\n" +
+    "• All temporary SuperKey files in <b>/tmp</b> have been securely deleted.",
+    "@confirm",
+    "Reboot device now",
+    "0"
+) == "1" then
+    reboot("onfinish");
+endif;

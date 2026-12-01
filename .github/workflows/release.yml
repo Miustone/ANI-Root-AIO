@@ -1,0 +1,160 @@
+name: Build, Verify & Auto-Release ANI-Root-AIO
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*', 'V*' ]
+  pull_request:
+    branches: [ main, master ]
+  schedule:
+    # Weekly automatic upstream refresh (Mondays at 04:00 UTC)
+    - cron: '0 4 * * 1'
+  workflow_dispatch:
+    inputs:
+      force_release:
+        description: 'Force rebuild & publish even if upstream versions are unchanged'
+        required: false
+        default: 'true'
+        type: choice
+        options:
+          - 'true'
+          - 'false'
+      aroma_version:
+        description: 'AROMA-Next-Installer release tag (default: latest)'
+        required: false
+        default: 'latest'
+        type: string
+      magisk_alpha_url:
+        description: 'Optional direct APK URL override for Magisk Alpha'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ani-root-aio-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check-upstream:
+    name: Check Upstream Root & ANI Releases
+    runs-on: ubuntu-latest
+    outputs:
+      should_build: ${{ steps.check.outputs.should_build }}
+      upstream_lock: ${{ steps.check.outputs.upstream_lock }}
+      ani_tag: ${{ steps.check.outputs.ani_tag }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 15
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Check upstream versions
+        id: check
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          MAGISK_ALPHA_URL: ${{ inputs.magisk_alpha_url || '' }}
+        run: |
+          FORCE="false"
+          if [ "${{ github.event_name }}" != "schedule" ]; then
+            FORCE="true"
+          fi
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.force_release }}" = "false" ]; then
+            FORCE="false"
+          fi
+
+          python3 scripts/check_updates.py \
+            --manifest sources.json \
+            --repo "${{ github.repository }}" \
+            --force "$FORCE"
+
+          CHANGED="$(grep '^changed=' "$GITHUB_OUTPUT" | tail -n1 | cut -d'=' -f2-)"
+          echo "should_build=$CHANGED" >> "$GITHUB_OUTPUT"
+
+  build-and-release:
+    name: Fetch Root Assets, Package ANI ZIP & Publish Release
+    needs: check-upstream
+    if: needs.check-upstream.outputs.should_build == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 15
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Fetch latest upstream root assets (zero-fork staging)
+        id: fetch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ANI_RELEASE_TAG: ${{ needs.check-upstream.outputs.ani_tag }}
+          UPSTREAM_LOCK: ${{ needs.check-upstream.outputs.upstream_lock }}
+          MAGISK_ALPHA_URL: ${{ inputs.magisk_alpha_url || '' }}
+        run: |
+          python3 scripts/fetch_assets.py \
+            --manifest sources.json \
+            --repo-root . \
+            --stage-dir build/ak3 \
+            --release-notes build/release-notes.md
+
+      - name: Package flashable ZIP with Miustone/aroma-next-action@v1
+        id: ani
+        uses: Miustone/aroma-next-action@v1
+        with:
+          source_dir: build/ak3
+          template: anykernel3
+          aroma_version: ${{ inputs.aroma_version || 'latest' }}
+          architectures: arm64,arm32
+          output_zip: dist/ANI-Root-AIO.zip
+          normalize_lf: 'true'
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Run full verification suite & generate SHA256SUMS.txt
+        run: |
+          echo "Packaged with ANI: ${{ steps.ani.outputs.aroma_release }} (${{ steps.ani.outputs.zip_size }} bytes)"
+          python3 tests/test_suite.py --zip dist/ANI-Root-AIO.zip
+          (cd dist && sha256sum ANI-Root-AIO.zip > SHA256SUMS.txt)
+          cat dist/SHA256SUMS.txt
+
+      - name: Upload Build Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ani-root-aio
+          path: |
+            dist/ANI-Root-AIO.zip
+            dist/SHA256SUMS.txt
+            build/release-notes.md
+            build/ak3/payload/manifest.json
+
+      - name: Refresh rolling latest tag cleanly
+        if: github.event_name != 'pull_request' && !startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete latest --repo "${{ github.repository }}" --cleanup-tag --yes 2>/dev/null || true
+
+      - name: Publish GitHub Release
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'latest' }}
+          name: ${{ startsWith(github.ref, 'refs/tags/') && format('ANI-Root-AIO {0}', github.ref_name) || format('ANI-Root-AIO (Latest • {0})', steps.fetch.outputs.build_date) }}
+          body_path: build/release-notes.md
+          prerelease: false
+          make_latest: true
+          files: |
+            dist/ANI-Root-AIO.zip
+            dist/SHA256SUMS.txt
+            build/ak3/payload/manifest.json

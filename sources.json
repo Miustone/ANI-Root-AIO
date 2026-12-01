@@ -1,0 +1,150 @@
+{
+  "project_name": "Universal Root AIO (ANI-Root-AIO)",
+  "project_id": "ani-root-aio",
+  "output_zip_name": "ANI-Root-AIO.zip",
+  "ani_repo": "Miustone/AROMA-Next-Installer",
+  "methods": [
+    {
+      "id": "magisk",
+      "name": "Magisk (Official)",
+      "category": "magisk",
+      "kind": "magisk_apk",
+      "required": true,
+      "repo": "topjohnwu/Magisk",
+      "include_prereleases": false,
+      "asset_regexes": [
+        "^Magisk-v[0-9]+\\.[0-9]+.*\\.apk$",
+        "^(?!.*(?:debug|stub)).*\\.apk$"
+      ],
+      "output_relpath": "payload/magisk/magisk.apk",
+      "description": "Official Magisk release APK by topjohnwu (flashed natively via APK update-binary)"
+    },
+    {
+      "id": "kitsune",
+      "name": "Kitsune Mask (Magisk Delta)",
+      "category": "magisk",
+      "kind": "magisk_apk",
+      "required": false,
+      "repo": "Jordan231111/KitsuneMagisk",
+      "include_prereleases": false,
+      "asset_regexes": [
+        "^app-release\\.apk$",
+        "^Kitsune.*release.*\\.apk$",
+        "^(?!.*(?:debug|stub)).*\\.apk$"
+      ],
+      "fallback_sources": [
+        {
+          "repo": "AndnixSH/KitsuneMagisk",
+          "include_prereleases": false,
+          "asset_regexes": [
+            "^Kitsune\\.Magisk\\.release.*\\.apk$",
+            "^(?!.*debug).*\\.apk$"
+          ],
+          "pick_strategy": "last"
+        }
+      ],
+      "output_relpath": "payload/magisk/kitsune.apk",
+      "description": "Kitsune Mask (Magisk Delta continuation) APK with MagiskHide & SuList support"
+    },
+    {
+      "id": "magisk_alpha",
+      "name": "Magisk Canary / Alpha",
+      "category": "magisk",
+      "kind": "magisk_apk",
+      "required": false,
+      "env_url_override": "MAGISK_ALPHA_URL",
+      "channel_json_url": "https://raw.githubusercontent.com/topjohnwu/magisk-files/master/canary.json",
+      "repo": "topjohnwu/Magisk",
+      "include_prereleases": true,
+      "asset_regexes": [
+        "^Magisk-v[0-9]+\\.[0-9]+.*\\.apk$",
+        "^(?!.*(?:debug|stub)).*\\.apk$"
+      ],
+      "output_relpath": "payload/magisk/magisk_alpha.apk",
+      "description": "Bleeding-edge Magisk Canary / Alpha APK (supports MAGISK_ALPHA_URL override)"
+    },
+    {
+      "id": "ksu",
+      "name": "KernelSU (Official LKM)",
+      "category": "ksu",
+      "kind": "ksu_lkm",
+      "required": true,
+      "repo": "tiann/KernelSU",
+      "include_prereleases": false,
+      "ksud_regexes": [
+        "^ksud-aarch64-linux-android$",
+        "^ksud.*aarch64.*android$"
+      ],
+      "lkm_regexes": [
+        "^(?:lkm-)?aarch64[-_](android[0-9]+-[0-9]+\\.[0-9]+)_kernelsu\\.ko$",
+        "^(android[0-9]+-[0-9]+\\.[0-9]+)_kernelsu\\.ko$"
+      ],
+      "output_dir": "payload/ksu/ksu",
+      "description": "Official KernelSU LKM mode (arm64 ksud + GKI 2.0 .ko modules)"
+    },
+    {
+      "id": "ksu_next",
+      "name": "KernelSU-Next (LKM)",
+      "category": "ksu",
+      "kind": "ksu_lkm",
+      "required": false,
+      "repo": "KernelSU-Next/KernelSU-Next",
+      "include_prereleases": false,
+      "ksud_regexes": [
+        "^ksud-aarch64-linux-android$",
+        "^ksud.*aarch64.*android$"
+      ],
+      "lkm_regexes": [
+        "^(?:lkm-)?aarch64[-_](android[0-9]+-[0-9]+\\.[0-9]+)_kernelsu\\.ko$",
+        "^(android[0-9]+-[0-9]+\\.[0-9]+)_kernelsu\\.ko$"
+      ],
+      "output_dir": "payload/ksu/ksu_next",
+      "description": "KernelSU-Next LKM mode (arm64 ksud + GKI 2.0 .ko modules)"
+    },
+    {
+      "id": "sukisu",
+      "name": "SukiSU-Ultra (LKM)",
+      "category": "ksu",
+      "kind": "ksu_lkm",
+      "required": false,
+      "repo": "SukiSU-Ultra/SukiSU-Ultra",
+      "include_prereleases": false,
+      "ksud_regexes": [
+        "^ksud-aarch64-linux-android$",
+        "^ksud.*aarch64.*android$"
+      ],
+      "lkm_regexes": [
+        "^(?:lkm-)?aarch64[-_](android[0-9]+-[0-9]+\\.[0-9]+)_kernelsu\\.ko$",
+        "^(android[0-9]+-[0-9]+\\.[0-9]+)_kernelsu\\.ko$"
+      ],
+      "fallback_sources": [
+        {
+          "repo": "ShirkNeko/SukiSU-Ultra",
+          "include_prereleases": false
+        }
+      ],
+      "output_dir": "payload/ksu/sukisu",
+      "description": "SukiSU-Ultra LKM mode (arm64 ksud + GKI 2.0 .ko modules)"
+    },
+    {
+      "id": "apatch",
+      "name": "APatch (KernelPatch)",
+      "category": "apatch",
+      "kind": "apatch_kp",
+      "required": true,
+      "repo": "bmax121/KernelPatch",
+      "info_repo": "bmax121/APatch",
+      "include_prereleases": false,
+      "kptools_regexes": [
+        "^kptools-android$",
+        "^kptools.*android.*$"
+      ],
+      "kpimg_regexes": [
+        "^kpimg-android$",
+        "^kpimg.*android.*$"
+      ],
+      "output_dir": "payload/apatch",
+      "description": "APatch kernel-level root via KernelPatch (kptools-android + kpimg-android)"
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+#!/sbin/sh
+# AROMA-Next-AnyKernel3 — Live Interactive Custom Kernel Installer Dispatcher
+# Powered by AROMA-Next-Installer (Miustone) + AnyKernel3 (osm0sis)
+#
+# - Custom Recovery (BOOTMODE=0): Full 60-120Hz AROMA-Next Touch GUI
+# - Kernel Flasher Apps (BOOTMODE=1 — FKM, EXKM, Horizon, Kernel Flasher):
+#     Automatic native Volume Key Selector from the exact same aroma-config!
+# - Recovery Display Lock (EXIT 77): Automatic fallback to Volume Key Selector
+#
+# Arguments: $1 = API version, $2 = OUTFD pipe fd, $3 = ZIP path
+
+OUTFD="$2"
+ZIPFILE="$3"
+
+ui_print() {
+  if [ -n "$OUTFD" ] && [ -e "/proc/self/fd/$OUTFD" ]; then
+    printf 'ui_print %s\nui_print\n' "$1" > "/proc/self/fd/$OUTFD" 2>/dev/null && return 0
+  fi
+  echo "$1"
+}
+
+# Detect booted Android (FKM / EXKM / Kernel Flasher) vs Custom Recovery
+case "$BOOTMODE" in
+  true|1)  BOOTMODE=true ;;
+  false|0) BOOTMODE=false ;;
+  *)
+    if (ps -A 2>/dev/null || ps 2>/dev/null) | grep -qE "zygote|surfaceflinger" \
+       || [ -n "$(pidof zygote zygote64 surfaceflinger 2>/dev/null)" ]; then
+      BOOTMODE=true
+    else
+      BOOTMODE=false
+    fi
+    ;;
+esac
+export BOOTMODE
+
+ARCH="$(uname -m)"
+if [ "$BOOTMODE" = "true" ]; then
+  TMPDIR="/dev/tmp/aroma-ak3"
+  [ -z "$AKHOME" ] && [ ! -w /tmp ] && export AKHOME="/dev/tmp/anykernel"
+else
+  TMPDIR="/tmp/aroma-ak3"
+fi
+rm -rf "$TMPDIR"
+mkdir -p "$TMPDIR"
+
+extract_aroma_bin() {
+  local candidates c
+  case "$ARCH" in
+    aarch64|arm64*)
+      candidates="META-INF/com/google/android/bin/aroma_installer-arm64 META-INF/com/google/android/bin/aroma_installer-arm32"
+      ;;
+    armv7*|armv8*|arm*)
+      candidates="META-INF/com/google/android/bin/aroma_installer-arm32"
+      ;;
+    x86_64|amd64)
+      candidates="META-INF/com/google/android/bin/aroma_installer-x86_64"
+      ;;
+    *)
+      candidates="META-INF/com/google/android/bin/aroma_installer-arm64 META-INF/com/google/android/bin/aroma_installer-arm32"
+      ;;
+  esac
+  BIN_PATH=""
+  for c in $candidates; do
+    unzip -o "$ZIPFILE" "$c" -d "$TMPDIR" >/dev/null 2>&1
+    if [ -f "$TMPDIR/$c" ]; then
+      BIN_PATH="$TMPDIR/$c"
+      chmod 755 "$BIN_PATH"
+      break
+    fi
+  done
+}
+
+run_direct_ak3() {
+  unzip -o "$ZIPFILE" "META-INF/com/google/android/update-binary-installer" -d "$TMPDIR" >/dev/null 2>&1
+  if [ -f "$TMPDIR/META-INF/com/google/android/update-binary-installer" ]; then
+    chmod 755 "$TMPDIR/META-INF/com/google/android/update-binary-installer"
+    exec sh "$TMPDIR/META-INF/com/google/android/update-binary-installer" "$1" "$2" "$3"
+  fi
+  ui_print "! AnyKernel3 backend (update-binary-installer) not found in ZIP."
+  exit 1
+}
+
+# Allow power users / CI / OTA flashers to bypass interactive UI with AROMA_SKIP_UI=1
+if [ "$AROMA_SKIP_UI" = "1" ]; then
+  ui_print "- AROMA_SKIP_UI=1: Running AnyKernel3 directly with default settings..."
+  run_direct_ak3 "$1" "$2" "$3"
+fi
+
+extract_aroma_bin
+if [ -z "$BIN_PATH" ] || [ ! -x "$BIN_PATH" ]; then
+  ui_print "! No compatible AROMA-Next binary for arch: $ARCH — falling back to AnyKernel3."
+  run_direct_ak3 "$1" "$2" "$3"
+fi
+
+# Booted Android (Kernel Flasher App): Native Volume Key Selector -> AnyKernel3 backend
+if [ "$BOOTMODE" = "true" ]; then
+  ui_print "- AROMA-Next-AnyKernel3: Booted Android detected (BOOTMODE=1)"
+  ui_print "- Running aroma-config via native Volume Key Selector..."
+  "$BIN_PATH" --volkey "$1" "$2" "$3"
+  exit $?
+fi
+
+# Custom Recovery: Full 60-120Hz Touch GUI -> AnyKernel3 backend
+"$BIN_PATH" "$1" "$2" "$3"
+RC=$?
+
+if [ "$RC" -eq 77 ]; then
+  ui_print "! Recovery display locked (DRM master) — switching to Volume Key Selector..."
+  "$BIN_PATH" --volkey "$1" "$2" "$3"
+  exit $?
+fi
+
+exit "$RC"

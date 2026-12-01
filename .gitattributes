@@ -1,0 +1,19 @@
+* text=auto eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+*.prop text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.md text eol=lf
+aroma-config text eol=lf
+update-binary text eol=lf
+update-binary-installer text eol=lf
+updater-script text eol=lf
+tools/busybox binary
+tools/fec binary
+tools/httools_static binary
+tools/lptools_static binary
+tools/magiskboot binary
+tools/magiskpolicy binary
+tools/snapshotupdater_static binary
