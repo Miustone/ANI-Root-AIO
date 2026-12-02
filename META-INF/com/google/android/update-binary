@@ -108,6 +108,29 @@ if [ "$BOOTMODE" = "true" ]; then
   exit $?
 fi
 
+# Custom Recovery (BOOTMODE=0): Check for pending Android -> Recovery Handover preset first
+HANDOVER_PRESET=""
+for hp in \
+  /cache/recovery/ani_handover.anipreset \
+  /data/cache/recovery/ani_handover.anipreset \
+  /sdcard/ANI/.handover.anipreset \
+  /data/media/0/ANI/.handover.anipreset; do
+  if [ -f "$hp" ]; then
+    cp -f "$hp" "$TMPDIR/handover.anipreset" 2>/dev/null && HANDOVER_PRESET="$TMPDIR/handover.anipreset"
+    break
+  fi
+done
+
+if [ -n "$HANDOVER_PRESET" ] && [ -f "$HANDOVER_PRESET" ]; then
+  rm -f /cache/recovery/ani_handover.anipreset /data/cache/recovery/ani_handover.anipreset \
+        /sdcard/ANI/.handover.anipreset /data/media/0/ANI/.handover.anipreset 2>/dev/null || true
+  ui_print "- AROMA-Next-AnyKernel3: Recovery Handover detected! Replaying saved choices..."
+  "$BIN_PATH" --preset "$HANDOVER_PRESET" "$1" "$2" "$3"
+  RC=$?
+  rm -f /sdcard/ANI/.handover.zip /data/media/0/ANI/.handover.zip 2>/dev/null || true
+  exit "$RC"
+fi
+
 # Custom Recovery: Full 60-120Hz Touch GUI -> AnyKernel3 backend
 "$BIN_PATH" "$1" "$2" "$3"
 RC=$?

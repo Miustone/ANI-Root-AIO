@@ -22,10 +22,10 @@ There are [B]zero[/B] forks of upstream root repositories and [B]zero[/B] root A
 [SIZE=5][B]Key Features[/B][/SIZE]
 
 [LIST]
-[*][B]Single Universal ZIP — Dual Mode ([ICODE]BOOTMODE=0[/ICODE] & [ICODE]BOOTMODE=1[/ICODE]):[/B]
+[*][B]Single Universal ZIP — Full Touch GUI Everywhere ([ICODE]BOOTMODE=0[/ICODE] & [ICODE]BOOTMODE=1[/ICODE]):[/B]
   [LIST]
-  [*][B]Custom Recovery (TWRP / OrangeFox / PitchBlack / AERA):[/B] Full 60–120Hz Material 3 You Touch GUI ([ICODE]AMOLED Modern[/ICODE]), live device/partition probe, built-in [B]AROMA-Next-Filemanager (ANF)[/B], and ANI's new native [ICODE]inputbox()[/ICODE] Touch Keyboard for entering APatch SuperKeys directly inside the wizard.
-  [*][B]Kernel Flasher Apps (FKM / EXKM / Horizon / Kernel Flasher):[/B] Automatic native C Volume Key Selector driven by the exact same [ICODE]aroma-config[/ICODE] — with automatic zero-touch APatch SuperKey handling.
+  [*][B]Custom Recovery (TWRP / OrangeFox / PitchBlack / AERA):[/B] Full 60–120Hz Material 3 You Touch GUI ([ICODE]AMOLED Modern[/ICODE]), live device/partition probe, built-in [B]AROMA-Next-Filemanager (ANF)[/B], and ANI's native [ICODE]inputbox()[/ICODE] Touch Keyboard for entering APatch SuperKeys directly inside the wizard.
+  [*][B]Kernel Flasher & Root Apps ([ICODE]BOOTMODE=1[/ICODE] — Android 10–17+):[/B] Launches the [B]exact same 60–120Hz Material 3 Touch GUI + Stereo Speaker Audio[/B] right over Android via [B]ANI V26.12-RC3[/B] (bye-bye mandatory Volume Keys — with automatic native C Volume Key Selector fallback on Android <10 / headless)!
   [/LIST]
 [*][B]Strict Per-Method Partition Dispatcher ([ICODE]anykernel.sh[/ICODE]):[/B]
   Never runs [ICODE]BLOCK=auto[/ICODE] blindly! Each root family initializes AnyKernel3 with the exact partition strategy it requires:

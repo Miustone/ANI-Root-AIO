@@ -11,9 +11,9 @@
 
 ## Key Features
 
-- **Single Universal Flashable ZIP — Dual Mode (`BOOTMODE=0` & `BOOTMODE=1`):**
+- **Single Universal Flashable ZIP — Full Touch GUI Everywhere (`BOOTMODE=0` & `BOOTMODE=1`):**
   - **Custom Recovery (TWRP / OrangeFox / PitchBlack / AERA):** 60–120Hz Material 3 You Touch GUI (`AMOLED Modern`), live device & partition probe, built-in **AROMA-Next-Filemanager (`ANF`)**, and ANI's native **`inputbox(...)` Touch Keyboard** for entering APatch SuperKeys directly inside the wizard.
-  - **Kernel Flasher Apps (FKM / EXKM / Horizon / Kernel Flasher):** Automatic native C **Volume Key Selector** driven by the exact same `aroma-config` — with zero-touch APatch SuperKey handling (`AROMA_PRESET` or auto-generated 12-char alphanumeric key).
+  - **Kernel Flasher & Root Apps (`BOOTMODE=1` — Android 10–17+):** Launches the **exact same 60–120Hz Material 3 Touch GUI + Stereo Speaker Audio** right on top of Android via **`ANI V26.12-RC3`** (`SurfaceControl` + `AudioTrack` + exclusive `EVIOCGRAB` touch capture — including live Touch Keyboard APatch SuperKey entry!), with zero-failure automatic fallback to the native C **Volume Key Selector** on Android <10 / headless!
 - **Strict Per-Method Partition Dispatcher (`anykernel.sh`):**
   - `anykernel.sh` **never** runs `BLOCK=auto` globally — `tools/ak3-core.sh` is sourced strictly inside the selected root branch with the exact partition that method requires:
   1. **Magisk & Forks (Magisk Official, Kitsune Mask, Magisk Canary/Alpha):**
