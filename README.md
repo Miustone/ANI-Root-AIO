@@ -1,5 +1,9 @@
 # Universal Root AIO (`ANI-Root-AIO`)
 
+> [!IMPORTANT]
+> **🚀 FULL TOUCH GUI EVERYWHERE — Bye-bye Volume-Key menus! (`ANI V26.12-RC4`)**
+> Flash **ANY** ANI ZIP (Modules, AnyKernel3 Kernels, `ANI-Root-AIO.zip`, Demo, ANF Filemanager, DFE+RO2RW) directly inside **Magisk, KernelSU & APatch Manager**, Kernel Flasher Apps, or **Custom Recovery** — opens the **exact same 60–120Hz Material 3 Touch GUI + Stereo Speaker Audio** (including the native Touch QWERTY Keyboard for APatch SuperKeys!), with **1-Tap Recovery Handover** (`openrecoveryscript` + preset replay) for live partition writes and zero leftover stub modules! *(Automatic Volume-Key fallback on Android <10 / headless)*
+
 > **One Single Auto-Updated Flashable ZIP** for **Magisk & Forks**, **KernelSU & Forks (LKM Mode)**, and **APatch (KernelPatch)** — powered by **[AROMA-Next-AnyKernel3](https://github.com/Miustone/AROMA-Next-AnyKernel3)**, **[AROMA-Next-Installer (`ANI`)](https://github.com/Miustone/AROMA-Next-Installer)**, and **[`Miustone/aroma-next-action@v1`](https://github.com/Miustone/aroma-next-action)**.
 >
 > **[Download Latest Release (`ANI-Root-AIO.zip`)](https://github.com/Miustone/ANI-Root-AIO/releases/latest)**
@@ -13,7 +17,7 @@
 
 - **Single Universal Flashable ZIP — Full Touch GUI Everywhere (`BOOTMODE=0` & `BOOTMODE=1`):**
   - **Custom Recovery (TWRP / OrangeFox / PitchBlack / AERA):** 60–120Hz Material 3 You Touch GUI (`AMOLED Modern`), live device & partition probe, built-in **AROMA-Next-Filemanager (`ANF`)**, and ANI's native **`inputbox(...)` Touch Keyboard** for entering APatch SuperKeys directly inside the wizard.
-  - **Kernel Flasher & Root Apps (`BOOTMODE=1` — Android 10–17+):** Launches the **exact same 60–120Hz Material 3 Touch GUI + Stereo Speaker Audio** right on top of Android via **`ANI V26.12-RC3`** (`SurfaceControl` + `AudioTrack` + exclusive `EVIOCGRAB` touch capture — including live Touch Keyboard APatch SuperKey entry!), with zero-failure automatic fallback to the native C **Volume Key Selector** on Android <10 / headless!
+  - **Magisk / KernelSU / APatch & Kernel Flasher Apps (`BOOTMODE=1` — Android 10–17+):** Launches the **exact same 60–120Hz Material 3 Touch GUI + Stereo Speaker Audio** right on top of Android via **`ANI V26.12-RC4`** (`SurfaceControl` + `AudioTrack` + exclusive `EVIOCGRAB` touch capture — including live Touch Keyboard APatch SuperKey entry & Universal Root-App Bridge!), with zero-failure automatic fallback to the native C **Volume Key Selector** on Android <10 / headless!
 - **Strict Per-Method Partition Dispatcher (`anykernel.sh`):**
   - `anykernel.sh` **never** runs `BLOCK=auto` globally — `tools/ak3-core.sh` is sourced strictly inside the selected root branch with the exact partition that method requires:
   1. **Magisk & Forks (Magisk Official, Kitsune Mask, Magisk Canary/Alpha):**
@@ -78,11 +82,11 @@ All root payloads are fetched unmodified from their official upstream GitHub Rel
 ## Flashing Guide
 
 1. Download **`ANI-Root-AIO.zip`** from **[GitHub Releases](https://github.com/Miustone/ANI-Root-AIO/releases/latest)** and verify its checksum against `SHA256SUMS.txt`.
-2. Flash in **Custom Recovery** (`BOOTMODE=0` — Touch GUI) **or** a **Kernel Flasher App** (`BOOTMODE=1` — Volume Key UI).
+2. Flash directly inside **Magisk / KernelSU / APatch Manager**, a **Kernel Flasher App**, **or Custom Recovery** — the **exact same 60–120Hz Material 3 Touch GUI + Stereo Speaker Audio** opens everywhere! *(Automatic Volume-Key fallback on Android <10 / headless.)*
 3. Select your desired Root Method (**Magisk / Kitsune / Canary**, **KernelSU / KernelSU-Next / SukiSU-Ultra LKM**, or **APatch**).
 4. If installing **APatch**:
-   - In **Recovery Touch GUI:** Tap *Enter Custom SuperKey* to type directly on ANI's native Touch Keyboard (`inputbox()`), or tap *Generate Random 12-Char SuperKey*.
-   - In **VolKey Mode:** Automatically uses `AROMA_PRESET` or generates a secure 12-char alphanumeric key, prints it in the flash log, and optionally saves it to `/sdcard/apatch_superkey.txt`.
+   - In **Touch GUI (`BOOTMODE=0` & `BOOTMODE=1` Android 10–17+):** Tap *Enter Custom SuperKey* to type directly on ANI's native Touch Keyboard (`inputbox()`), or tap *Generate Random 12-Char SuperKey*.
+   - In **VolKey Fallback (Android <10 / headless):** Automatically uses `AROMA_PRESET` or generates a secure 12-char alphanumeric key, prints it in the flash log, and optionally saves it to `/sdcard/apatch_superkey.txt`.
 5. Reboot to Android and install the matching companion Manager APK (for KernelSU / APatch; Magisk installs its stub/manager directly via its APK).
 
 ---

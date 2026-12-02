@@ -8,6 +8,11 @@
 
 [HR][/HR]
 
+[CENTER][SIZE=4][B][COLOR=#E67E22]🚀 FULL TOUCH GUI EVERYWHERE — Bye-bye Volume-Key menus! (ANI V26.12-RC4)[/COLOR][/B][/SIZE][/CENTER]
+Flash [B]ANY[/B] ANI ZIP (Modules, AnyKernel3 Kernels, [ICODE]ANI-Root-AIO.zip[/ICODE], Demo, ANF Filemanager, DFE+RO2RW) directly inside [B]Magisk, KernelSU & APatch Manager[/B], Kernel Flasher Apps, or [B]Custom Recovery[/B] — opens the [B]exact same 60–120Hz Material 3 Touch GUI + Stereo Speaker Audio[/B] (including the live Touch QWERTY Keyboard for APatch SuperKeys!), with [B]1-Tap Recovery Handover[/B] ([ICODE]openrecoveryscript[/ICODE] + preset replay) for live partition writes and zero leftover stub modules! [I](Automatic Volume-Key fallback on Android <10 / headless.)[/I]
+
+[HR][/HR]
+
 [SIZE=5][B]Introduction[/B][/SIZE]
 
 Flashing or switching root solutions on modern Android 10–16+ devices usually means hunting across half a dozen repositories, checking whether your device uses [ICODE]init_boot[/ICODE] or [ICODE]boot[/ICODE], matching your exact GKI 2.0 KMI version for KernelSU LKM modules, or manually unpacking and running [ICODE]kptools[/ICODE] for APatch.
@@ -25,7 +30,7 @@ There are [B]zero[/B] forks of upstream root repositories and [B]zero[/B] root A
 [*][B]Single Universal ZIP — Full Touch GUI Everywhere ([ICODE]BOOTMODE=0[/ICODE] & [ICODE]BOOTMODE=1[/ICODE]):[/B]
   [LIST]
   [*][B]Custom Recovery (TWRP / OrangeFox / PitchBlack / AERA):[/B] Full 60–120Hz Material 3 You Touch GUI ([ICODE]AMOLED Modern[/ICODE]), live device/partition probe, built-in [B]AROMA-Next-Filemanager (ANF)[/B], and ANI's native [ICODE]inputbox()[/ICODE] Touch Keyboard for entering APatch SuperKeys directly inside the wizard.
-  [*][B]Kernel Flasher & Root Apps ([ICODE]BOOTMODE=1[/ICODE] — Android 10–17+):[/B] Launches the [B]exact same 60–120Hz Material 3 Touch GUI + Stereo Speaker Audio[/B] right over Android via [B]ANI V26.12-RC3[/B] (bye-bye mandatory Volume Keys — with automatic native C Volume Key Selector fallback on Android <10 / headless)!
+  [*][B]Magisk / KernelSU / APatch & Kernel Flasher Apps ([ICODE]BOOTMODE=1[/ICODE] — Android 10–17+):[/B] Launches the [B]exact same 60–120Hz Material 3 Touch GUI + Stereo Speaker Audio[/B] right over Android via [B]ANI V26.12-RC4[/B] (bye-bye mandatory Volume Keys — with automatic native C Volume Key Selector fallback on Android <10 / headless)!
   [/LIST]
 [*][B]Strict Per-Method Partition Dispatcher ([ICODE]anykernel.sh[/ICODE]):[/B]
   Never runs [ICODE]BLOCK=auto[/ICODE] blindly! Each root family initializes AnyKernel3 with the exact partition strategy it requires:
@@ -77,7 +82,7 @@ There are [B]zero[/B] forks of upstream root repositories and [B]zero[/B] root A
 
 [LIST=1]
 [*]Download the latest [ICODE]ANI-Root-AIO.zip[/ICODE] and verify against [ICODE]SHA256SUMS.txt[/ICODE] from the GitHub Releases page below.
-[*]Flash the ZIP in [B]Custom Recovery[/B] (TWRP / OrangeFox / PitchBlack / AERA — Touch GUI) [B]OR[/B] inside a [B]Kernel Flasher App[/B] (Volume Keys UI).
+[*]Flash the ZIP directly inside [B]Magisk, KernelSU, APatch Manager[/B], a [B]Kernel Flasher App[/B], [B]OR Custom Recovery[/B] — full 60–120Hz Material 3 Touch GUI + Stereo Audio opens everywhere!
 [*]Review the live detected device info (Architecture, Active Slot, GKI 2.0 [ICODE]init_boot[/ICODE] vs Legacy [ICODE]boot[/ICODE]).
 [*]Choose your desired Root Method and confirm flashing.
 [*]If using [B]APatch[/B], enter your custom SuperKey directly via the native Touch Keyboard or let the installer generate a secure 12-char alphanumeric key.
