@@ -93,11 +93,18 @@ if [ -z "$BIN_PATH" ] || [ ! -x "$BIN_PATH" ]; then
   run_direct_ak3 "$1" "$2" "$3"
 fi
 
-# Booted Android (Kernel Flasher App): Native Volume Key Selector -> AnyKernel3 backend
+# Booted Android (Kernel Flasher / Root App): Native Android Touch GUI -> AnyKernel3 backend
+# (automatically falls back in-process to Volume Key Selector on Android <10 / headless / AROMA_FORCE_VOLKEY=1)
 if [ "$BOOTMODE" = "true" ]; then
   ui_print "- AROMA-Next-AnyKernel3: Booted Android detected (BOOTMODE=1)"
-  ui_print "- Running aroma-config via native Volume Key Selector..."
-  "$BIN_PATH" --volkey "$1" "$2" "$3"
+  MODE_FLAG="--android-gui"
+  if [ "$AROMA_FORCE_VOLKEY" = "1" ] || [ "$AROMA_VOLKEY" = "1" ] || [ -n "$AROMA_PRESET" ]; then
+    MODE_FLAG="--volkey"
+    ui_print "- Running aroma-config via native Volume Key Selector..."
+  else
+    ui_print "- Launching AROMA-Next Android Touch GUI (with automatic VolKey fallback)..."
+  fi
+  "$BIN_PATH" "$MODE_FLAG" "$1" "$2" "$3"
   exit $?
 fi
 
